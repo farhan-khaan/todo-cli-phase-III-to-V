@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
     
+    # AI / Gemini
+    GEMINI_API_KEY: str | None = None
+    
     @field_validator("CORS_ORIGINS")
     @classmethod
     def parse_cors_origins(cls, v: str) -> List[str]:

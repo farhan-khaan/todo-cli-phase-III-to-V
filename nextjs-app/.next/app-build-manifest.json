@@ -1,43 +1,20 @@
 {
   "pages": {
-    "/not-found": [
-      "static/chunks/webpack-c81f7fd28659d64f.js",
-      "static/chunks/fd9d1056-19429b75bd7a3953.js",
-      "static/chunks/117-744b87d66d2c0bad.js",
-      "static/chunks/main-app-ceea9775ab2f4ee3.js",
-      "static/chunks/972-c06290af4feea3e4.js",
-      "static/chunks/app/not-found-9e4016d378c7f299.js"
-    ],
-    "/_not-found/page": [
-      "static/chunks/webpack-c81f7fd28659d64f.js",
-      "static/chunks/fd9d1056-19429b75bd7a3953.js",
-      "static/chunks/117-744b87d66d2c0bad.js",
-      "static/chunks/main-app-ceea9775ab2f4ee3.js",
-      "static/chunks/app/_not-found/page-c1bbe1b4bc8170a6.js"
+    "/chat/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/chat/page.js"
     ],
     "/layout": [
-      "static/chunks/webpack-c81f7fd28659d64f.js",
-      "static/chunks/fd9d1056-19429b75bd7a3953.js",
-      "static/chunks/117-744b87d66d2c0bad.js",
-      "static/chunks/main-app-ceea9775ab2f4ee3.js",
-      "static/css/9374b2f84832ee52.css",
-      "static/chunks/app/layout-979859bc47e9bcb3.js"
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/css/app/layout.css",
+      "static/chunks/app/layout.js"
     ],
-    "/page": [
-      "static/chunks/webpack-c81f7fd28659d64f.js",
-      "static/chunks/fd9d1056-19429b75bd7a3953.js",
-      "static/chunks/117-744b87d66d2c0bad.js",
-      "static/chunks/main-app-ceea9775ab2f4ee3.js",
-      "static/chunks/972-c06290af4feea3e4.js",
-      "static/chunks/app/page-7a71a63027d348d1.js"
-    ],
-    "/tasks/page": [
-      "static/chunks/webpack-c81f7fd28659d64f.js",
-      "static/chunks/fd9d1056-19429b75bd7a3953.js",
-      "static/chunks/117-744b87d66d2c0bad.js",
-      "static/chunks/main-app-ceea9775ab2f4ee3.js",
-      "static/chunks/972-c06290af4feea3e4.js",
-      "static/chunks/app/tasks/page-4de31b4d318dbbdf.js"
+    "/not-found": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/not-found.js"
     ]
   }
 }

@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Values.database.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: {{ .Values.database.name }}
+spec:
+  serviceName: {{ .Values.database.name }}
+  replicas: {{ .Values.database.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.database.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.database.name }}
+    spec:
+      containers:
+      - name: postgres
+        image: "{{ .Values.database.image.repository }}:{{ .Values.database.image.tag }}"
+        imagePullPolicy: {{ .Values.database.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.database.service.targetPort }}
+          name: postgres
+        env:
+        - name: POSTGRES_USER
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: POSTGRES_USER
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: POSTGRES_DB
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secrets.useExisting | ternary .Values.secrets.existingSecretName "todo-secrets" }}
+              key: postgres-password
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        volumeMounts:
+        - name: postgres-storage
+          mountPath: /var/lib/postgresql/data
+        resources:
+          requests:
+            cpu: {{ .Values.database.resources.requests.cpu }}
+            memory: {{ .Values.database.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.database.resources.limits.cpu }}
+            memory: {{ .Values.database.resources.limits.memory }}
+        {{- if .Values.database.healthCheck.enabled }}
+        livenessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - {{ .Values.database.env.POSTGRES_USER }}
+          initialDelaySeconds: {{ .Values.database.healthCheck.initialDelaySeconds }}
+          periodSeconds: {{ .Values.database.healthCheck.periodSeconds }}
+          timeoutSeconds: {{ .Values.database.healthCheck.timeoutSeconds }}
+          failureThreshold: {{ .Values.database.healthCheck.failureThreshold }}
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - {{ .Values.database.env.POSTGRES_USER }}
+          initialDelaySeconds: {{ .Values.database.healthCheck.initialDelaySeconds }}
+          periodSeconds: {{ .Values.database.healthCheck.periodSeconds }}
+          timeoutSeconds: {{ .Values.database.healthCheck.timeoutSeconds }}
+          failureThreshold: {{ .Values.database.healthCheck.failureThreshold }}
+        {{- end }}
+      volumes:
+      - name: postgres-storage
+        {{- if .Values.database.persistence.enabled }}
+        persistentVolumeClaim:
+          claimName: {{ .Values.database.name }}-pvc
+        {{- else }}
+        emptyDir: {}
+        {{- end }}

@@ -1,1 +1,15 @@
 node_modules
+.env.k8s
+.next
+dist
+build
+out
+.DS_Store
+__pycache__
+*.pyc
+.venv
+venv
+env
+.idea
+.vscode
+*.log

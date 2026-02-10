@@ -1,0 +1,109 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.backend.name }}
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    app: {{ .Values.backend.name }}
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Values.backend.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.backend.name }}
+    spec:
+      initContainers:
+      - name: wait-for-db
+        image: busybox:1.35
+        command: ['sh', '-c', 'until nc -z {{ .Values.database.name }} {{ .Values.database.service.port }}; do echo waiting for database; sleep 2; done;']
+      containers:
+      - name: backend
+        image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+        imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.backend.service.targetPort }}
+          name: http
+        env:
+        # From ConfigMap
+        - name: API_V1_PREFIX
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: API_V1_PREFIX
+        - name: ALGORITHM
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: ALGORITHM
+        - name: ACCESS_TOKEN_EXPIRE_MINUTES
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: ACCESS_TOKEN_EXPIRE_MINUTES
+        - name: ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: ENVIRONMENT
+        - name: CORS_ORIGINS
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: CORS_ORIGINS
+        # From Secrets
+        - name: GEMINI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secrets.useExisting | ternary .Values.secrets.existingSecretName "todo-secrets" }}
+              key: gemini-api-key
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secrets.useExisting | ternary .Values.secrets.existingSecretName "todo-secrets" }}
+              key: secret-key
+        # Database URL (constructed from config and secret)
+        - name: POSTGRES_USER
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: POSTGRES_USER
+        - name: POSTGRES_DB
+          valueFrom:
+            configMapKeyRef:
+              name: todo-config
+              key: POSTGRES_DB
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secrets.useExisting | ternary .Values.secrets.existingSecretName "todo-secrets" }}
+              key: postgres-password
+        - name: DATABASE_URL
+          value: "postgresql+asyncpg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@{{ .Values.database.name }}:{{ .Values.database.service.port }}/$(POSTGRES_DB)"
+        resources:
+          requests:
+            cpu: {{ .Values.backend.resources.requests.cpu }}
+            memory: {{ .Values.backend.resources.requests.memory }}
+          limits:
+            cpu: {{ .Values.backend.resources.limits.cpu }}
+            memory: {{ .Values.backend.resources.limits.memory }}
+        {{- if .Values.backend.healthCheck.enabled }}
+        livenessProbe:
+          httpGet:
+            path: {{ .Values.backend.healthCheck.path }}
+            port: {{ .Values.backend.service.targetPort }}
+          initialDelaySeconds: {{ .Values.backend.healthCheck.initialDelaySeconds }}
+          periodSeconds: {{ .Values.backend.healthCheck.periodSeconds }}
+          timeoutSeconds: {{ .Values.backend.healthCheck.timeoutSeconds }}
+          failureThreshold: {{ .Values.backend.healthCheck.failureThreshold }}
+        readinessProbe:
+          httpGet:
+            path: {{ .Values.backend.healthCheck.path }}
+            port: {{ .Values.backend.service.targetPort }}
+          initialDelaySeconds: {{ .Values.backend.healthCheck.initialDelaySeconds }}
+          periodSeconds: {{ .Values.backend.healthCheck.periodSeconds }}
+          timeoutSeconds: {{ .Values.backend.healthCheck.timeoutSeconds }}
+          failureThreshold: {{ .Values.backend.healthCheck.failureThreshold }}
+        {{- end }}

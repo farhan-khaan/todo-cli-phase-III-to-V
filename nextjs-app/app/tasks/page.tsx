@@ -1,19 +1,18 @@
 /**
- * Tasks Page - Main page for task management
- * Server Component that fetches and displays tasks
+ * Tasks Page - Enhanced with filtering, sorting, and search
+ * Server Component that fetches tasks and delegates client-side filtering
  */
 
 import { getTasks } from "@/actions/tasks";
-import TaskList from "@/components/TaskList";
-import CreateTaskForm from "@/components/CreateTaskForm";
-import Link from "next/link";
 import { Task } from "@/lib/api";
+import Link from "next/link";
+import TasksPageClient from "./TasksPageClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function TasksPage() {
   let tasks: Task[] = [];
-  let error = null;
+  let error: string | null = null;
 
   try {
     tasks = await getTasks();
@@ -23,96 +22,59 @@ export default async function TasksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      {/* Header */}
-      <header className="bg-white border-b shadow-sm">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
+    <div className="min-h-screen p-4 md:p-8 flex items-center justify-center">
+      <div className="w-full max-w-7xl">
+        {/* Header */}
+        <header className="mb-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center space-x-4">
+            <Link href="/" className="text-white hover:opacity-80 transition-opacity">
+              <span className="text-2xl font-bold bg-white/20 px-3 py-1 rounded-xl backdrop-blur-sm shadow-lg border border-white/20">←</span>
+            </Link>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
-                <span className="text-4xl">✅</span>
-                Task Manager
+              <h1 className="text-4xl font-extrabold text-white tracking-tight drop-shadow-lg">
+                Task Dashboard
               </h1>
-              <p className="text-gray-600 mt-1">
-                Manage your tasks efficiently
+              <p className="text-indigo-100 text-sm font-medium tracking-wide drop-shadow-sm">
+                Efficiency at your fingertips
               </p>
             </div>
+          </div>
+
+          <div className="flex items-center space-x-3">
             <Link
-              href="/"
-              className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg
-                       font-medium transition-colors"
+              href="/chat"
+              className="glass px-6 py-2.5 rounded-full text-white font-bold text-sm
+                       hover:bg-indigo-500/30 hover:backdrop-blur-xl transition-all duration-300
+                       border border-white/20 flex items-center shadow-lg"
             >
-              ← Home
+              💬 Chat Assistant
             </Link>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
         {/* Error Display */}
         {error && (
-          <div className="mb-8 p-6 bg-red-50 border-2 border-red-200 rounded-lg">
-            <h3 className="text-lg font-semibold text-red-800 mb-2">
-              ⚠️ Error Loading Tasks
-            </h3>
-            <p className="text-red-700">{error}</p>
-            <div className="text-sm text-red-600 mt-2">
-              Make sure:
-              <ul className="list-disc list-inside mt-1 space-y-1">
-                <li>Backend API is running (http://localhost:8000)</li>
-                <li>DEV_TOKEN is set in .env.local</li>
-                <li>NEXT_PUBLIC_API_URL is correct</li>
-              </ul>
+          <div className="mb-8 p-6 bg-red-500/20 backdrop-blur-md border border-red-500/30 rounded-2xl shadow-xl text-white">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-2xl">⚠️</span>
+              <h3 className="text-xl font-bold">Error Synchronizing Tasks</h3>
+            </div>
+            <p className="text-red-100 font-medium mb-3">{error}</p>
+            <div className="text-sm text-red-200/80 bg-red-900/20 p-4 rounded-xl">
+              Please verify your backend connection and environment variables.
             </div>
           </div>
         )}
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-white rounded-lg border-2 p-6 shadow-sm">
-            <div className="text-sm font-medium text-gray-600">Total Tasks</div>
-            <div className="text-3xl font-bold text-gray-900 mt-1">
-              {tasks.length}
-            </div>
-          </div>
-          <div className="bg-white rounded-lg border-2 p-6 shadow-sm">
-            <div className="text-sm font-medium text-gray-600">Completed</div>
-            <div className="text-3xl font-bold text-green-600 mt-1">
-              {tasks.filter((t) => t.completed).length}
-            </div>
-          </div>
-          <div className="bg-white rounded-lg border-2 p-6 shadow-sm">
-            <div className="text-sm font-medium text-gray-600">Pending</div>
-            <div className="text-3xl font-bold text-blue-600 mt-1">
-              {tasks.filter((t) => !t.completed).length}
-            </div>
-          </div>
-        </div>
+        {/* Client-side component handles filtering/sorting */}
+        <TasksPageClient tasks={tasks} />
 
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Create Form */}
-          <div className="lg:col-span-1">
-            <CreateTaskForm />
-          </div>
-
-          {/* Task List */}
-          <div className="lg:col-span-2">
-            <div className="mb-4">
-              <h2 className="text-2xl font-bold text-gray-900">
-                Your Tasks
-              </h2>
-              <p className="text-gray-600 mt-1">
-                {tasks.length === 0
-                  ? "No tasks yet. Create one to get started!"
-                  : `Showing ${tasks.length} task${tasks.length !== 1 ? "s" : ""}`}
-              </p>
-            </div>
-            <TaskList tasks={tasks} />
-          </div>
-        </div>
-      </main>
+        <footer className="mt-12 text-center">
+          <p className="text-white/40 text-xs font-medium tracking-widest uppercase">
+            System Orchestrator v2.0 • Premium Task Management
+          </p>
+        </footer>
+      </div>
     </div>
   );
 }

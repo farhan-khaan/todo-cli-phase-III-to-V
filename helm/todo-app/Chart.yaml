@@ -1,0 +1,14 @@
+apiVersion: v2
+name: todo-app
+description: A Helm chart for Todo AI Chatbot Application
+type: application
+version: 1.0.0
+appVersion: "0.1.0"
+keywords:
+  - todo
+  - ai
+  - chatbot
+  - fastapi
+  - nextjs
+maintainers:
+  - name: Todo Team

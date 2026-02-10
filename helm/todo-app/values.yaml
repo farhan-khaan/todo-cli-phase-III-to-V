@@ -1,0 +1,128 @@
+# Default values for todo-app Helm chart
+
+# Global settings
+global:
+  namespace: default
+
+# Backend (FastAPI) configuration
+backend:
+  name: todo-backend
+  replicaCount: 1
+  image:
+    repository: todo-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 8000
+    targetPort: 8000
+  
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+  
+  env:
+    API_V1_PREFIX: /api/v1
+    ALGORITHM: HS256
+    ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+    ENVIRONMENT: production
+    CORS_ORIGINS: '["http://localhost:3000","http://localhost:8000"]'
+  
+  healthCheck:
+    enabled: true
+    path: /api/v1/health
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Frontend (Next.js) configuration
+frontend:
+  name: todo-frontend
+  replicaCount: 1
+  image:
+    repository: todo-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: NodePort
+    port: 3000
+    targetPort: 3000
+    nodePort: 30080
+  
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+  
+  env:
+    NODE_ENV: production
+    NEXT_TELEMETRY_DISABLED: "1"
+  
+  healthCheck:
+    enabled: true
+    path: /
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Database (PostgreSQL) configuration
+database:
+  name: todo-db
+  replicaCount: 1
+  image:
+    repository: postgres
+    tag: 15-alpine
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 5432
+    targetPort: 5432
+  
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  
+  persistence:
+    enabled: true
+    storageClass: standard
+    accessMode: ReadWriteOnce
+    size: 5Gi
+  
+  env:
+    POSTGRES_USER: todouser
+    POSTGRES_DB: tododb
+  
+  healthCheck:
+    enabled: true
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 5
+
+# Secrets (will be created from .env.k8s or manually)
+secrets:
+  # These should be provided via kubectl create secret or --set flags
+  # Example: helm install --set secrets.geminiApiKey=xxx
+  geminiApiKey: ""
+  secretKey: ""
+  postgresPassword: ""
+  
+  # If true, expects secret named 'todo-secrets' to already exist
+  useExisting: false
+  existingSecretName: todo-secrets

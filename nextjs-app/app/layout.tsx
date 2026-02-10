@@ -1,9 +1,12 @@
 import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
 import './globals.css'
 
+const inter = Inter({ subsets: ['latin'] })
+
 export const metadata: Metadata = {
-  title: 'Task Manager',
-  description: 'Manage your tasks efficiently',
+  title: 'Task Manager AI',
+  description: 'Manage your tasks efficiently with AI power',
 }
 
 export default function RootLayout({
@@ -13,7 +16,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body className={`${inter.className} min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500`}>
+        {children}
+      </body>
     </html>
   )
 }

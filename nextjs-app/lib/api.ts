@@ -216,6 +216,54 @@ export function formatTimeAgo(dateString: string): string {
 }
 
 /**
+ * Format due date for display
+ */
+export function formatDueDate(dateString: string | null): string {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dueDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+  const diffTime = dueDate.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Tomorrow";
+  if (diffDays === -1) return "Yesterday";
+  if (diffDays < -1) return `${Math.abs(diffDays)} days overdue`;
+  if (diffDays < 7) return `In ${diffDays} days`;
+
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+/**
+ * Check if task is overdue
+ */
+export function isTaskOverdue(task: Task): boolean {
+  if (!task.due_date || task.completed) return false;
+  const now = new Date();
+  const dueDate = new Date(task.due_date);
+  return dueDate < now;
+}
+
+/**
+ * Get due date status color
+ */
+export function getDueDateColor(task: Task): string {
+  if (!task.due_date || task.completed) return "text-white/40";
+
+  const now = new Date();
+  const dueDate = new Date(task.due_date);
+  const diffDays = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) return "text-red-400"; // Overdue
+  if (diffDays === 0) return "text-orange-400"; // Due today
+  if (diffDays <= 3) return "text-yellow-400"; // Due soon
+  return "text-green-400"; // Future
+}
+
+/**
  * Get priority color classes (Tailwind)
  */
 export function getPriorityColor(priority: Priority): string {
@@ -232,26 +280,39 @@ export function getPriorityColor(priority: Priority): string {
  */
 export function sortTasks(
   tasks: Task[],
-  sortBy: "created" | "priority" | "title" = "created"
+  sortBy: "created" | "priority" | "title" | "due_date" = "created",
+  order: "asc" | "desc" = "desc"
 ): Task[] {
   const sorted = [...tasks];
 
   switch (sortBy) {
     case "created":
-      return sorted.sort(
+      sorted.sort(
         (a, b) =>
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       );
+      break;
+    case "due_date":
+      sorted.sort((a, b) => {
+        // Tasks without due dates go to the end
+        if (!a.due_date && !b.due_date) return 0;
+        if (!a.due_date) return 1;
+        if (!b.due_date) return -1;
+        return new Date(a.due_date).getTime() - new Date(b.due_date).getTime();
+      });
+      break;
     case "priority":
       const priorityOrder = { high: 0, medium: 1, low: 2 };
-      return sorted.sort(
+      sorted.sort(
         (a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]
       );
+      break;
     case "title":
-      return sorted.sort((a, b) => a.title.localeCompare(b.title));
-    default:
-      return sorted;
+      sorted.sort((a, b) => a.title.localeCompare(b.title));
+      break;
   }
+
+  return order === "desc" ? sorted.reverse() : sorted;
 }
 
 /**
